@@ -19,6 +19,6 @@
 }
 
 .guest-login {
-    color: var(--dark_background);
+    color: #e3deec;
     cursor: pointer;
 }
