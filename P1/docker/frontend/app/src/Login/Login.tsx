@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import { ToastContainer, toast } from "react-toastify";
 import { EyeFill, EyeSlashFill, PersonLock } from "react-bootstrap-icons";
+import { Link } from "react-router-dom";
+import { sendLogin } from "../APICalls";
 import "./Login.css";
 
 // Define the shape of the credentials object
@@ -25,10 +27,25 @@ function Login(): React.JSX.Element {
     setShowPassword(!showPassword);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log("Login");
+    const response = await sendLogin(credentials.email, credentials.password);
+    if (response.result === "error") {
+      toast.error("Invalid email or password", {
+        autoClose: 1500,
+        theme: "colored",
+      });
+      setCredentials({ email: "", password: "" });
+    } else {
+      toast.success("Logged in successfully", {
+        autoClose: 1500,
+        theme: "colored",
+      });
+      window.location.href = "/home";
+    }
   };
+
+  localStorage.clear();
 
   return (
     <Container className="d-flex justify-content-center align-items-center container-login">
@@ -83,21 +100,23 @@ function Login(): React.JSX.Element {
             <Button variant="primary" type="submit" className="w-100 mb-3">
               Sign In
             </Button>
-            <Row>
-              <Col className="text-end">
-                <span
-                  className="guest-login"
-                  onClick={() =>
-                    toast.success("Logged in as guest", {
-                      autoClose: 1500,
-                      theme: "colored",
-                    })
-                  }
-                >
-                  Continue as Guest
-                </span>
-              </Col>
-            </Row>
+            <Link to={"register"}>
+              <Row>
+                <Col className="text-end">
+                  <span
+                    className="guest-login"
+                    onClick={() =>
+                      toast.success("Logged in as guest", {
+                        autoClose: 1500,
+                        theme: "colored",
+                      })
+                    }
+                  >
+                    Register
+                  </span>
+                </Col>
+              </Row>
+            </Link>
           </Form>
         </Card.Body>
       </Card>
